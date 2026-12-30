@@ -12,8 +12,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
 <style type="text/tailwindcss">
 body{font-family:'Fredoka',system-ui,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}
-.card{@apply bg-white rounded-3xl shadow-md p-4 w-full flex items-center gap-4 text-left active:scale-[0.98] transition}
+.card{@apply p-4 w-full flex items-center gap-4 text-left active:scale-[0.98] transition}
 .big{@apply bg-white rounded-2xl shadow min-h-[64px] text-3xl font-bold flex items-center justify-center active:scale-95}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 80% 12%,#ffe45c 0 46px,#ffb84d 90px,transparent 150px),radial-gradient(ellipse 90% 45% at 0% 100%,#43c96b 0 70%,transparent 71%),radial-gradient(ellipse 100% 38% at 100% 100%,#8be04e 0 70%,transparent 71%),radial-gradient(circle at 12% 35%,#ff8fb8,transparent 180px),linear-gradient(#59c3ff,#c9efff 60%,#fff1c2)}
+.glass,.card{background-color:rgba(255,246,228,.64);-webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4);border-top:1px solid rgba(255,255,255,.95);border-radius:28px;box-shadow:0 12px 30px rgba(20,70,110,.2)}
 </style>
 </head>
 <body class="bg-indigo-50 text-gray-900">
@@ -70,10 +72,10 @@ function Parent({total}){
   else{setFirst('');setMsg('PINlar mos kelmadi, qaytadan kiriting')}
   setA('')};
  const inp='w-full rounded-2xl p-4 text-lg bg-white border';
- if(!ok)return <div className="space-y-4 text-center"><div className="text-6xl">🔒</div><h1 className="text-2xl font-bold">{pin?'Ota-ona PIN kodi':'Yangi PIN o‘rnating'}</h1>
+ if(!ok)return <div className="glass p-5 space-y-4 text-center"><div className="text-6xl">🔒</div><h1 className="text-2xl font-bold">{pin?'Ota-ona PIN kodi':'Yangi PIN o‘rnating'}</h1>
   <input type="password" inputMode="numeric" maxLength="4" value={a} onChange={e=>setA(e.target.value.replace(/\D/g,''))} className={inp+' text-center'}/>
   <p className="text-rose-600">{msg}</p><button onClick={submit} className="big w-full !bg-indigo-600 text-white !text-xl">Davom etish</button></div>;
- return <div className="space-y-3"><h1 className="text-2xl font-bold text-center">🎁 Mukofotlar</h1><p className="text-center">Bolaning bali: {total}</p>
+ return <div className="glass p-4 space-y-3"><h1 className="text-2xl font-bold text-center">🎁 Mukofotlar</h1><p className="text-center">Bolaning bali: {total}</p>
   <div className="grid grid-cols-3 gap-2">{AGES.map((x,i)=><button key={x} onClick={()=>setAge(i)} className={'rounded-xl py-3 font-bold '+(age===i?'bg-indigo-600 text-white':'bg-white')}>{x}</button>)}</div>
   <h2 className="font-bold">{AGES[age]} uchun havolalar</h2>
   <input placeholder="Mukofot nomi" value={name} onChange={e=>setName(e.target.value)} className={inp}/>
@@ -117,7 +119,7 @@ function Prize({total,age}){
  const list=load('cb_rewards',[]).filter(r=>(r.age??0)===age).sort((a,b)=>a.need-b.need);
  const won=list.filter(r=>total>=r.need),next=list.find(r=>total<r.need);
  return <div className="space-y-3">
-  {won.map(r=><div key={r.id} className="bg-yellow-200 rounded-3xl p-5 shadow"><div className="text-5xl">🎁</div><p className="text-2xl font-bold text-rose-600">Mana mukofoting, asalim!</p><p className="text-xl font-bold">{r.name}</p>{r.url&&<a href={r.url} target="_blank" rel="noopener" className="big w-full mt-3 !bg-rose-500 text-white !text-xl">▶ Ko‘rish</a>}</div>)}
+  {won.map(r=><div key={r.id} className="glass p-5 text-left"><div className="text-5xl">🎁</div><p className="text-2xl font-bold text-rose-600">Mana mukofoting, asalim!</p><p className="text-xl font-bold">{r.name}</p>{r.url&&<a href={r.url} target="_blank" rel="noopener" className="big w-full mt-3 !bg-rose-500 text-white !text-xl">▶ Ko‘rish</a>}</div>)}
   {next&&<p className="font-semibold">Keyingi mukofotga {next.need-total} ball qoldi 💪</p>}
  </div>;
 }
@@ -128,22 +130,27 @@ function App(){
  const start=g=>{sfx('pop');setGame(g);setRes(null);setRun(run+1)};
  const go=p=>{setPage(p);setGame(null)};
  return <div className="max-w-md mx-auto min-h-screen px-4 pt-6 pb-28">
-  {game?<div className="space-y-4">
+  {game?<div className="space-y-4 glass p-4">
     <button onClick={()=>setGame(null)} className="font-bold text-indigo-600 py-2">← O‘yinlar</button>
     {res!==null?<div className="text-center space-y-4"><div className="text-7xl">🏆</div><h2 className="text-3xl font-bold">Barakalla!</h2><p className="text-xl">{res} ball to‘pladingiz</p><button onClick={()=>start(game)} className="big w-full !bg-rose-500 text-white !text-xl">Yana o‘ynash</button><Prize total={stats.total||0} age={l}/></div>
     :game==='memory'?<Memory key={run} l={l} done={done}/>:<Quiz key={run} id={game} l={l} done={done}/>}
    </div>
   :page==='games'?<div className="space-y-3">
-    <h1 className="text-3xl font-bold text-center text-rose-500">Chaqqon Bolajon 🌟</h1>
+    <div className="glass p-5 text-left text-slate-800">
+     <h1 className="text-xl font-bold">Chaqqon Bolajon 🌟</h1>
+     <p className="text-7xl font-bold leading-none my-2">{stats.total||0}</p>
+     <p className="font-semibold">jami to‘plangan ball</p>
+     <button onClick={()=>start(pick(GAMES)[0])} className="w-full mt-4 py-4 rounded-2xl bg-rose-600 text-white text-xl font-bold shadow-lg active:scale-95">▶ O‘ynash</button>
+    </div>
     <div className="grid grid-cols-3 gap-2">{AGES.map((a,i)=><button key={a} onClick={()=>{setL(i);save('cb_age',i)}} className={'rounded-xl py-3 font-bold '+(l===i?'bg-indigo-600 text-white':'bg-white')}>{a}</button>)}</div>
     {GAMES.map(g=><button key={g[0]} onClick={()=>start(g[0])} className={'card bg-gradient-to-br text-white '+g[4]}><span className="text-5xl">{g[2]}</span><span><b className="block text-lg">{g[1]}</b><span className="text-sm">{g[3]}</span></span></button>)}
    </div>
-  :page==='parent'?<Parent total={stats.total||0}/>:<div className="space-y-3 text-center">
-    <h1 className="text-3xl font-bold">Natijalar</h1>
-    <p className="text-5xl font-bold text-orange-500">⭐ {stats.total||0}</p>
+  :page==='parent'?<Parent total={stats.total||0}/>:<div className="space-y-3">
+    <div className="glass p-5 space-y-2"><h1 className="text-3xl font-bold">Natijalar</h1>
+    <p className="text-5xl font-bold text-orange-500">⭐ {stats.total||0}</p></div>
     {GAMES.map(g=><div key={g[0]} className="card"><span className="text-3xl">{g[2]}</span><span className="flex-1 font-bold">{g[1]}</span><span className="text-sm">{stats[g[0]]?`${stats[g[0]].n} marta, eng yaxshi ${stats[g[0]].best}`:'O‘ynalmagan'}</span></div>)}
    </div>}
-  <nav className="fixed bottom-0 inset-x-0 bg-white border-t flex" style={{paddingBottom:'env(safe-area-inset-bottom,0px)'}}>
+  <nav className="glass fixed bottom-4 inset-x-4 max-w-md mx-auto flex" style={{marginBottom:'env(safe-area-inset-bottom,0px)'}}>
    {[['games','🎮 O‘yinlar'],['stats','⭐ Natijalar'],['parent','🎁 Mukofotlar']].map(x=><button key={x[0]} onClick={()=>go(x[0])} className={'flex-1 py-4 font-bold '+(page===x[0]?'text-rose-500':'text-gray-400')}>{x[1]}</button>)}
   </nav>
  </div>;
