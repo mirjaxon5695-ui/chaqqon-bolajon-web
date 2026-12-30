@@ -18,6 +18,18 @@ body{font-family:'Fredoka',system-ui,sans-serif;-webkit-tap-highlight-color:tran
 .big{@apply bg-white rounded-2xl shadow min-h-[64px] text-3xl font-bold flex items-center justify-center active:scale-95}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 80% 12%,#ffe45c 0 46px,#ffb84d 90px,transparent 150px),radial-gradient(ellipse 90% 45% at 0% 100%,#43c96b 0 70%,transparent 71%),radial-gradient(ellipse 100% 38% at 100% 100%,#8be04e 0 70%,transparent 71%),radial-gradient(circle at 12% 35%,#ff8fb8,transparent 180px),linear-gradient(#59c3ff,#c9efff 60%,#fff1c2)}
 .glass,.card{background-color:rgba(255,246,228,.64);-webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4);border-top:1px solid rgba(255,255,255,.95);border-radius:28px;box-shadow:0 12px 30px rgba(20,70,110,.2)}
+.glass{background-image:linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,0) 40%,rgba(255,255,255,.25))}
+.glass,.card{-webkit-backdrop-filter:blur(24px) saturate(1.7);backdrop-filter:blur(24px) saturate(1.7);box-shadow:inset 0 1px 1px rgba(255,255,255,.9),inset 0 -10px 24px rgba(255,255,255,.18),0 14px 32px rgba(20,60,120,.24);animation:in .35s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(12px) scale(.97)}}
+@media (prefers-reduced-motion:reduce){.glass,.card{animation:none}}
+html.dark{color-scheme:dark;background:#0b1030}
+html.dark body{color:#fff}
+html.dark body::before{background:radial-gradient(circle at 80% 12%,#fff6c9 0 34px,rgba(255,246,201,.25) 60px,transparent 110px),radial-gradient(ellipse 90% 45% at 0% 100%,#14533f 0 70%,transparent 71%),radial-gradient(ellipse 100% 38% at 100% 100%,#1d6b4a 0 70%,transparent 71%),radial-gradient(circle at 12% 35%,#8b3fd1,transparent 200px),linear-gradient(#0b1030,#27328a 65%,#5b3a8e)}
+html.dark .glass,html.dark .card{background-color:rgba(18,24,72,.55);border-top-color:rgba(255,255,255,.4);box-shadow:inset 0 1px 1px rgba(255,255,255,.25),0 14px 32px rgba(0,0,0,.4)}
+html.dark .glass{background-image:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,0) 45%)}
+html.dark .text-slate-900,html.dark .text-slate-800,html.dark .text-slate-600,html.dark .text-rose-600{color:#f8fafc}
+html.dark .text-slate-500,html.dark .text-indigo-600{color:#b4c0ff}
+html.dark .big,html.dark input,html.dark button.bg-white{background-color:rgba(255,255,255,.16);color:#fff}
 </style>
 </head>
 <body class="bg-indigo-50 text-gray-900">
@@ -29,9 +41,9 @@ const pick=a=>a[rnd(a.length)];
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-let ac;
+let ac,muted=load('cb_mute',false);
 const SFX={pop:[[500,900]],ok:[[660],[880],[1320]],no:[[300,200],[220,140]],win:[[523],[659],[784],[1047],[784],[1047,1568]]};
-const sfx=k=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();SFX[k].forEach(([f,to=f],i)=>{const t=ac.currentTime+i*0.11,o=ac.createOscillator(),g=ac.createGain();o.type=k==='no'?'sine':'triangle';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+0.12);g.gain.setValueAtTime(0.25,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.18);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+0.2)})}catch{}};
+const sfx=k=>{try{if(muted)return;ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();SFX[k].forEach(([f,to=f],i)=>{const t=ac.currentTime+i*0.11,o=ac.createOscillator(),g=ac.createGain();o.type=k==='no'?'sine':'triangle';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+0.12);g.gain.setValueAtTime(0.25,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.18);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+0.2)})}catch{}};
 const AGES=['3–5 yosh','6–9 yosh','10–15 yosh'];
 const nums=(x,step=1)=>{const s=new Set([x]);while(s.size<4){const v=x+(rnd(9)-4)*step;if(v>=0)s.add(v)}return mix([...s])};
 
@@ -56,7 +68,7 @@ const GEN={
   const s=mix(A).slice(0,[3,4,6][l]),c=pick(s);return{q:'Kim shunday ovoz chiqaradi?',show:`${c[1]}!`,opts:mix(s).map(x=>({v:x[0],t:x[0]})),ans:c[0],cols:l?2:3}},
 };
 
-const clap=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+const clap=()=>{try{if(muted)return;ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
  const r=ac.sampleRate,len=3.2,b=ac.createBuffer(2,r*len,r);
  for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);
   for(let i=0;i<650;i++){const t=Math.random()*(len-0.1),env=Math.min(1,t/0.3)*Math.min(1,(len-t)/1.2),amp=env*(0.15+Math.random()*0.35),at=Math.floor(t*r),dec=r*(0.002+Math.random()*0.004);
@@ -131,10 +143,16 @@ function Prize({total,age}){
 
 function App(){
  const [page,setPage]=useState('games'),[l,setL]=useState(()=>load('cb_age',0)),[game,setGame]=useState(null),[res,setRes]=useState(null),[run,setRun]=useState(0),[stats,setStats]=useState(()=>load('cb_stats',{}));
+ const [dark,setDark]=useState(()=>load('cb_dark',false)),[quiet,setQuiet]=useState(muted);
+ useEffect(()=>{document.documentElement.classList.toggle('dark',dark);save('cb_dark',dark)},[dark]);
  const done=p=>{setTimeout(()=>{sfx('win');if(p>0)clap()},300);const s=stats[game]||{n:0,best:0};const next={...stats,[game]:{n:s.n+1,best:Math.max(s.best,p)},total:(stats.total||0)+p};setStats(next);save('cb_stats',next);setRes(p)};
  const start=g=>{sfx('pop');setGame(g);setRes(null);setRun(run+1)};
  const go=p=>{setPage(p);setGame(null)};
  return <div className="max-w-md mx-auto min-h-screen px-4 pt-6 pb-28">
+  <div className="flex justify-end gap-2 mb-3">
+   <button onClick={()=>setDark(!dark)} className="glass px-4 py-2 text-sm font-bold">{dark?'Kun rejimi':'Tun rejimi'}</button>
+   <button onClick={()=>{muted=!quiet;save('cb_mute',muted);setQuiet(muted)}} aria-pressed={quiet} className="glass px-4 py-2 text-sm font-bold">{quiet?'Ovoz: o‘chiq':'Ovoz: yoniq'}</button>
+  </div>
   {game?<div className="space-y-4 glass p-4">
     <button onClick={()=>setGame(null)} className="font-bold text-slate-600 py-2 flex items-center gap-1"><Ico n="back"/>O‘yinlar</button>
     {res!==null?<div className="text-center space-y-4"><h2 className="text-3xl font-bold">Barakalla!</h2><p className="text-xl">{res} ball to‘pladingiz</p><button onClick={()=>start(game)} className="big w-full !bg-rose-500 text-white !text-xl">Yana o‘ynash</button><Prize total={stats.total||0} age={l}/></div>
@@ -145,7 +163,7 @@ function App(){
      <h1 className="text-xl font-bold">Chaqqon Bolajon</h1>
      <p className="text-7xl font-bold leading-none my-2">{stats.total||0}</p>
      <p className="font-semibold">jami to‘plangan ball</p>
-     <button onClick={()=>start(pick(GAMES)[0])} className="w-full mt-4 py-4 rounded-2xl bg-rose-600 text-white text-xl font-bold shadow-lg active:scale-95 flex items-center justify-center gap-2"><Ico n="play"/>O‘ynash</button>
+     <button onClick={()=>start(pick(GAMES)[0])} className="w-full mt-4 py-4 rounded-2xl bg-gradient-to-r from-rose-600 to-orange-500 text-white text-xl font-bold shadow-lg active:scale-95 flex items-center justify-center gap-2"><Ico n="play"/>O‘ynash</button>
     </div>
     <div className="grid grid-cols-3 gap-2">{AGES.map((a,i)=><button key={a} onClick={()=>{setL(i);save('cb_age',i)}} className={'rounded-xl py-3 font-bold '+(l===i?'bg-indigo-600 text-white':'bg-white')}>{a}</button>)}</div>
     {GAMES.map(g=><button key={g[0]} onClick={()=>start(g[0])} className={'card bg-gradient-to-br text-white '+g[4]}><span><b className="block text-lg">{g[1]}</b><span className="text-sm">{g[3]}</span></span></button>)}
