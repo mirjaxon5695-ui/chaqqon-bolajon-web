@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chaqqon Bolajon</title>
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
 <meta name="claude:search" content="Uzbek-language kids’ game app with attention and puzzle games for ages 3 to 15. Pick an age group, play short rounds and collect points. Bright, large touch buttons.">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
@@ -45,7 +47,7 @@ const GEN={
   let a=1+rnd(l<2?20:12),b=1+rnd(l<2?20:12),c=2+rnd(30),x,s;
   if(l<2){if(b>a)[a,b]=[b,a];[s,x]=rnd(2)?[`${a} + ${b}`,a+b]:[`${a} − ${b}`,a-b]}else{[s,x]=rnd(2)?[`${a} × ${b} + ${c}`,a*b+c]:[`${a} × ${b} − ${Math.min(c,a*b)}`,a*b-Math.min(c,a*b)]}
   return{q:'Hisoblang',show:s+' = ?',opts:nums(x).map(v=>({v,t:v})),ans:x,cols:2}},
- logic(l){if(!l){const [a,b]=mix(['🍎','🍌','⭐','🎈','🐟']);return{q:'Keyin nima keladi?',show:[a,b,a,b,a].join(' ')+' ❓',opts:mix([a,b]).map(v=>({v,t:v})),ans:b,cols:2}}
+ logic(l){if(!l){const [a,b]=mix(['🍎','🍌','⭐','🎈','🐟']);return{q:'Keyin nima keladi?',show:[a,b,a,b,a].join(' ')+' ?',opts:mix([a,b]).map(v=>({v,t:v})),ans:b,cols:2}}
   let s=1+rnd(9),d=2+rnd(5),seq;
   if(l<2)seq=[0,1,2,3,4].map(i=>s+i*d);
   else{const t=rnd(3);seq=[0,1,2,3,4].map(i=>t===0?s*2**i:t===1?(s+i)**2:s+d*i*(i+1)/2)}
@@ -72,10 +74,10 @@ function Parent({total}){
   else{setFirst('');setMsg('PINlar mos kelmadi, qaytadan kiriting')}
   setA('')};
  const inp='w-full rounded-2xl p-4 text-lg bg-white border';
- if(!ok)return <div className="glass p-5 space-y-4 text-center"><div className="text-6xl">🔒</div><h1 className="text-2xl font-bold">{pin?'Ota-ona PIN kodi':'Yangi PIN o‘rnating'}</h1>
+ if(!ok)return <div className="glass p-5 space-y-4 text-center"><div className="text-slate-600"><Ico n="lock" s={40}/></div><h1 className="text-2xl font-bold">{pin?'Ota-ona PIN kodi':'Yangi PIN o‘rnating'}</h1>
   <input type="password" inputMode="numeric" maxLength="4" value={a} onChange={e=>setA(e.target.value.replace(/\D/g,''))} className={inp+' text-center'}/>
   <p className="text-rose-600">{msg}</p><button onClick={submit} className="big w-full !bg-indigo-600 text-white !text-xl">Davom etish</button></div>;
- return <div className="glass p-4 space-y-3"><h1 className="text-2xl font-bold text-center">🎁 Mukofotlar</h1><p className="text-center">Bolaning bali: {total}</p>
+ return <div className="glass p-4 space-y-3"><h1 className="text-2xl font-bold text-center">Mukofotlar</h1><p className="text-center">Bolaning bali: {total}</p>
   <div className="grid grid-cols-3 gap-2">{AGES.map((x,i)=><button key={x} onClick={()=>setAge(i)} className={'rounded-xl py-3 font-bold '+(age===i?'bg-indigo-600 text-white':'bg-white')}>{x}</button>)}</div>
   <h2 className="font-bold">{AGES[age]} uchun havolalar</h2>
   <input placeholder="Mukofot nomi" value={name} onChange={e=>setName(e.target.value)} className={inp}/>
@@ -83,7 +85,7 @@ function Parent({total}){
   <input placeholder="YouTube havolasi (ixtiyoriy)" value={url} onChange={e=>setUrl(e.target.value)} className={inp}/>
   <button onClick={()=>{if(!name.trim())return;keep([...list,{id:Date.now(),name,need:+need||0,age,url:url.startsWith('https://')?url:''}]);setName('');setUrl('')}} className="big w-full !bg-green-600 text-white !text-xl">Qo‘shish</button>
   {!list.some(r=>(r.age??0)===age)&&<p className="text-center text-gray-500">Bu yoshga hali havola qo‘shilmagan</p>}
-  {list.filter(r=>(r.age??0)===age).map(r=><div key={r.id} className="card"><span className="flex-1"><b className="block">{r.name}</b><span className="text-sm">{total>=r.need?'✅ Bola bu mukofotga yetdi':`${r.need-total} ball qoldi`}</span>{r.url&&<a href={r.url} target="_blank" rel="noopener" className="block text-indigo-600 underline">Videoni ochish</a>}</span><button onClick={()=>keep(list.filter(x=>x.id!==r.id))} className="p-3" aria-label="O‘chirish">🗑️</button></div>)}
+  {list.filter(r=>(r.age??0)===age).map(r=><div key={r.id} className="card"><span className="flex-1"><b className="block">{r.name}</b><span className="text-sm">{total>=r.need?'Bola bu mukofotga yetdi':`${r.need-total} ball qoldi`}</span>{r.url&&<a href={r.url} target="_blank" rel="noopener" className="block text-indigo-600 underline">Videoni ochish</a>}</span><button onClick={()=>keep(list.filter(x=>x.id!==r.id))} className="p-3" aria-label="O‘chirish">O‘chirish</button></div>)}
   <button onClick={()=>{setPin(null);setFirst('');setMsg('');setOk(false)}} className="w-full py-3 font-bold text-indigo-600">PINni almashtirish</button></div>;
 }
 
@@ -115,12 +117,15 @@ function Memory({l,done}){
 
 const GAMES=[['eyes','Tezkor ko‘zlar','👀','Diqqat','from-yellow-400 to-orange-500'],['memory','Xotira','🧠','Juft rasmlarni toping','from-pink-400 to-purple-500'],['color','Rang ovchisi','🎨','Diqqat va ranglar','from-green-400 to-teal-500'],['calc','Aqlli hisobchi','🧮','Sanash va hisob','from-blue-400 to-indigo-500'],['logic','Boshqotirma','🧩','Qonuniyatni toping','from-fuchsia-500 to-rose-500'],['animal','Kimning ovozi?','🐾','Hayvonlar tovushi','from-amber-400 to-orange-500']];
 
+const PATHS={games:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',star:'M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z',gift:'M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7C10 3 6 4 8 7M12 7c2-4 6-3 4 0',play:'M8 5l11 7-11 7z',back:'M19 12H5M11 6l-6 6 6 6',lock:'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 017 0v3'};
+const Ico=({n,s=20})=><svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="inline-block shrink-0"><path d={PATHS[n]}/></svg>;
+
 function Prize({total,age}){
  const list=load('cb_rewards',[]).filter(r=>(r.age??0)===age).sort((a,b)=>a.need-b.need);
  const won=list.filter(r=>total>=r.need),next=list.find(r=>total<r.need);
  return <div className="space-y-3">
-  {won.map(r=><div key={r.id} className="glass p-5 text-left"><div className="text-5xl">🎁</div><p className="text-2xl font-bold text-rose-600">Mana mukofoting, asalim!</p><p className="text-xl font-bold">{r.name}</p>{r.url&&<a href={r.url} target="_blank" rel="noopener" className="big w-full mt-3 !bg-rose-500 text-white !text-xl">▶ Ko‘rish</a>}</div>)}
-  {next&&<p className="font-semibold">Keyingi mukofotga {next.need-total} ball qoldi 💪</p>}
+  {won.map(r=><div key={r.id} className="glass p-5 text-left">{r===won[0]&&<div className="text-slate-600"><Ico n="gift" s={28}/></div>}<p className="text-2xl font-bold text-rose-600">Mana mukofoting, asalim!</p><p className="text-xl font-bold">{r.name}</p>{r.url&&<a href={r.url} target="_blank" rel="noopener" className="big w-full mt-3 !bg-rose-500 text-white !text-xl">Ko‘rish</a>}</div>)}
+  {next&&<p className="font-semibold">Keyingi mukofotga {next.need-total} ball qoldi</p>}
  </div>;
 }
 
@@ -131,27 +136,27 @@ function App(){
  const go=p=>{setPage(p);setGame(null)};
  return <div className="max-w-md mx-auto min-h-screen px-4 pt-6 pb-28">
   {game?<div className="space-y-4 glass p-4">
-    <button onClick={()=>setGame(null)} className="font-bold text-indigo-600 py-2">← O‘yinlar</button>
-    {res!==null?<div className="text-center space-y-4"><div className="text-7xl">🏆</div><h2 className="text-3xl font-bold">Barakalla!</h2><p className="text-xl">{res} ball to‘pladingiz</p><button onClick={()=>start(game)} className="big w-full !bg-rose-500 text-white !text-xl">Yana o‘ynash</button><Prize total={stats.total||0} age={l}/></div>
+    <button onClick={()=>setGame(null)} className="font-bold text-slate-600 py-2 flex items-center gap-1"><Ico n="back"/>O‘yinlar</button>
+    {res!==null?<div className="text-center space-y-4"><h2 className="text-3xl font-bold">Barakalla!</h2><p className="text-xl">{res} ball to‘pladingiz</p><button onClick={()=>start(game)} className="big w-full !bg-rose-500 text-white !text-xl">Yana o‘ynash</button><Prize total={stats.total||0} age={l}/></div>
     :game==='memory'?<Memory key={run} l={l} done={done}/>:<Quiz key={run} id={game} l={l} done={done}/>}
    </div>
   :page==='games'?<div className="space-y-3">
     <div className="glass p-5 text-left text-slate-800">
-     <h1 className="text-xl font-bold">Chaqqon Bolajon 🌟</h1>
+     <h1 className="text-xl font-bold">Chaqqon Bolajon</h1>
      <p className="text-7xl font-bold leading-none my-2">{stats.total||0}</p>
      <p className="font-semibold">jami to‘plangan ball</p>
-     <button onClick={()=>start(pick(GAMES)[0])} className="w-full mt-4 py-4 rounded-2xl bg-rose-600 text-white text-xl font-bold shadow-lg active:scale-95">▶ O‘ynash</button>
+     <button onClick={()=>start(pick(GAMES)[0])} className="w-full mt-4 py-4 rounded-2xl bg-rose-600 text-white text-xl font-bold shadow-lg active:scale-95 flex items-center justify-center gap-2"><Ico n="play"/>O‘ynash</button>
     </div>
     <div className="grid grid-cols-3 gap-2">{AGES.map((a,i)=><button key={a} onClick={()=>{setL(i);save('cb_age',i)}} className={'rounded-xl py-3 font-bold '+(l===i?'bg-indigo-600 text-white':'bg-white')}>{a}</button>)}</div>
-    {GAMES.map(g=><button key={g[0]} onClick={()=>start(g[0])} className={'card bg-gradient-to-br text-white '+g[4]}><span className="text-5xl">{g[2]}</span><span><b className="block text-lg">{g[1]}</b><span className="text-sm">{g[3]}</span></span></button>)}
+    {GAMES.map(g=><button key={g[0]} onClick={()=>start(g[0])} className={'card bg-gradient-to-br text-white '+g[4]}><span><b className="block text-lg">{g[1]}</b><span className="text-sm">{g[3]}</span></span></button>)}
    </div>
   :page==='parent'?<Parent total={stats.total||0}/>:<div className="space-y-3">
     <div className="glass p-5 space-y-2"><h1 className="text-3xl font-bold">Natijalar</h1>
-    <p className="text-5xl font-bold text-orange-500">⭐ {stats.total||0}</p></div>
-    {GAMES.map(g=><div key={g[0]} className="card"><span className="text-3xl">{g[2]}</span><span className="flex-1 font-bold">{g[1]}</span><span className="text-sm">{stats[g[0]]?`${stats[g[0]].n} marta, eng yaxshi ${stats[g[0]].best}`:'O‘ynalmagan'}</span></div>)}
+    <p className="text-5xl font-bold text-orange-500">{stats.total||0} ball</p></div>
+    {GAMES.map(g=><div key={g[0]} className="card"><span className="flex-1 font-bold">{g[1]}</span><span className="text-sm">{stats[g[0]]?`${stats[g[0]].n} marta, eng yaxshi ${stats[g[0]].best}`:'O‘ynalmagan'}</span></div>)}
    </div>}
   <nav className="glass fixed bottom-4 inset-x-4 max-w-md mx-auto flex" style={{marginBottom:'env(safe-area-inset-bottom,0px)'}}>
-   {[['games','🎮 O‘yinlar'],['stats','⭐ Natijalar'],['parent','🎁 Mukofotlar']].map(x=><button key={x[0]} onClick={()=>go(x[0])} className={'flex-1 py-4 font-bold '+(page===x[0]?'text-rose-500':'text-gray-400')}>{x[1]}</button>)}
+   {[['games','O‘yinlar','games'],['stats','Natijalar','star'],['parent','Mukofotlar','gift']].map(x=><button key={x[0]} onClick={()=>go(x[0])} className={'flex-1 py-4 text-sm font-bold flex items-center justify-center gap-1 '+(page===x[0]?'text-slate-900':'text-slate-500')}><Ico n={x[2]} s={18}/>{x[1]}</button>)}
   </nav>
  </div>;
 }
